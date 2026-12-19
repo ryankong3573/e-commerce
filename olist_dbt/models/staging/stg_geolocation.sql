@@ -1,1 +1,9 @@
-SELECT * FROM {{source("RAW_DATA","OLIST_GEOLOCATION_DATASET")}}
+WITH cleaned_columns AS (
+    SELECT 
+    * EXCLUDE (GEOLOCATION_CITY),
+    REPLACE(TRANSLATE(LOWER(GEOLOCATION_CITY), 'ã','a'), ' ', '_') AS CITY
+    FROM {{source("RAW_DATA","OLIST_GEOLOCATION_DATASET")}}
+)
+SELECT
+*
+FROM cleaned_columns
