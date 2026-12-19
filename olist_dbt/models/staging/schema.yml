@@ -10,7 +10,7 @@ models:
       - name: seller_zip_code_prefix
         data_tests:
           - not_null
-      - name: seller_city
+      - name: city
         data_tests:
           - not_null
       - name: seller_state
@@ -20,3 +20,41 @@ models:
                 state_column: seller_state
               config:
                 severity: warn
+
+  - name: stg_products
+    data_tests:
+      - whole_numbers_only:
+          arguments:
+            except_cols: ['PRODUCT_ID','CATEGORY_NAME']
+          config:
+            severity: warn
+
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: PRODUCT_NAME_LENGHT
+        data_tests:
+          - not_null
+      - name: PRODUCT_DESCRIPTION_LENGHT
+        data_tests:
+          - not_null
+      - name: PRODUCT_PHOTOS_QTY
+        data_tests:
+          - not_null
+      - name: PRODUCT_WEIGHT_G
+        data_tests:
+          - not_null
+      - name: PRODUCT_LENGTH_CM
+        data_tests:
+          - not_null
+      - name: PRODUCT_HEIGHT_CM
+        data_tests:
+          - not_null
+      - name: PRODUCT_WIDTH_CM
+        data_tests:
+          - not_null
+      - name: CATEGORY
+        data_tests:
+          - not_null
