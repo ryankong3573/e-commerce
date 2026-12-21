@@ -28,7 +28,6 @@ models:
             except_cols: ['PRODUCT_ID','CATEGORY_NAME']
           config:
             severity: warn
-
     columns:
       - name: product_id
         data_tests:
@@ -58,3 +57,42 @@ models:
       - name: CATEGORY
         data_tests:
           - not_null
+  
+  - name: stg_customer
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+      = name: customer_zip_code_prefix
+        data_tests:
+          - not_null
+          = dbt_utils.not_empty_string
+          - dbt_expectations.expect_column_values_to_match_regex:
+              regex: "^[0-9]{5}$"
+          - relationships:
+              to: ref('stg_geolocation')
+              field: geolocation_zip_code_prefix
+              config:
+                severity: warn
+      - name: customer_state
+        data_tests:
+          - not_null
+          - dbt_utils.not_empty_string
+          - relationships:
+              to: ref('stg_geolocation')
+              field: geolocation_state
+              config: warn
+      - name: customer_city
+        data_tests:
+          - not_null
+          - dbt_utils.not_empty_string
+          - relationships:
+              to: ref('stg_geolocation')
+              field: city
+              config: warn
+
+  - name:
