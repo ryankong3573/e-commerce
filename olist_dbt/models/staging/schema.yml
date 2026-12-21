@@ -1,6 +1,16 @@
 version: 2
 
 models:
+  - name: stg_category_name_translation
+    columns:
+      - name: original_category_name
+        data_tests:
+          - not_null
+          - unique
+      - name: translated
+        data_tests:
+          - not_null
+          - unique
   - name: stg_sellers
     columns:
       - name: seller_id
@@ -132,5 +142,57 @@ models:
           - city_in_one_state:
               arguments:
                 state_column: state
+
+  - name: stg_orders
+    data_tests:
+      - date_a_greater_than_b:
+          arguments:
+            column_a: approved_time
+            column_b: purchase_timestamp
+      - date_a_greater_than_b:
+          arguments:
+            column_a: delivered_customer_date
+            column_b: delivered_carrier_date
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_customer')
+                field: customer_id
+                config:
+                  severity: warn
+      - name: order_status
+        data_tests:
+          - not_null 
+          - dbt_utils.not_empty_string
+          - accepted_values:
+              arguments:
+                values: 
+                  - delivered
+                  - shipped
+                  - canceled
+                  - unavailable
+                  - invoiced
+                  - processing
+                  - created
+                  - approved
+      - name: purchase_timestamp
+        data_tests:
+          - not_null
+      - name: approved_time
+        data_tests:
+          - not_null
+      - name: delivered_carrier_date
+        data_tests:
+          - not_null
+      - name: delivered_customer_date
+        data_tests:
+          - not_null
 
   
