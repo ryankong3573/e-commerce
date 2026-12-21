@@ -13,21 +13,65 @@ models:
       - name: city
         data_tests:
           - not_null
-      - name: seller_state
-        data_tests:
           - city_in_one_state:
               arguments:
                 state_column: seller_state
               config:
                 severity: warn
+      - name: seller_state
+        data_tests:
+          - not_null
+
+  - name: stg_customer
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+      - name: customer_zip_code_prefix
+        data_tests:
+          - not_null
+          - dbt_utils.not_empty_string
+          - dbt_expectations.expect_column_values_to_match_regex:
+              arguments:
+                regex: "^[0-9]{1,5}$"
+          - relationships:
+              arguments:
+                to: ref('stg_geolocation')
+                field: zip_code_prefix
+                config:
+                  severity: warn
+      - name: customer_state
+        data_tests:
+          - not_null
+          - dbt_utils.not_empty_string
+          - relationships:
+              arguments:
+                to: ref('stg_geolocation')
+                field: "STATE"
+                config: 
+                  severity: warn
+      - name: customer_city
+        data_tests:
+          - not_null
+          - dbt_utils.not_empty_string
+          - relationships:
+              arguments:
+                to: ref('stg_geolocation')
+                field: city
+                config: 
+                  severity: warn
 
   - name: stg_products
     data_tests:
       - whole_numbers_only:
           arguments:
             except_cols: ['PRODUCT_ID','CATEGORY_NAME']
-          config:
-            severity: warn
+            config:
+              severity: warn
     columns:
       - name: product_id
         data_tests:
@@ -57,42 +101,36 @@ models:
       - name: CATEGORY
         data_tests:
           - not_null
-  
-  - name: stg_customer
+
+  - name: stg_geolocation
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+                - lat
+                - lon
     columns:
-      - name: customer_id
+      - name: zip_code_prefix
         data_tests:
           - unique
           - not_null
-      - name: customer_unique_id
+          - dbt_expectations.expect_column_to_match_regex:
+              arguments: 
+                regex: "^[0-9]{1,5}$"
+      - name: lat
         data_tests:
           - not_null
-      = name: customer_zip_code_prefix
+      - name: lon
         data_tests:
           - not_null
-          = dbt_utils.not_empty_string
-          - dbt_expectations.expect_column_values_to_match_regex:
-              regex: "^[0-9]{5}$"
-          - relationships:
-              to: ref('stg_geolocation')
-              field: geolocation_zip_code_prefix
-              config:
-                severity: warn
-      - name: customer_state
+      - name: state
         data_tests:
           - not_null
-          - dbt_utils.not_empty_string
-          - relationships:
-              to: ref('stg_geolocation')
-              field: geolocation_state
-              config: warn
-      - name: customer_city
+      - name: city
         data_tests:
           - not_null
-          - dbt_utils.not_empty_string
-          - relationships:
-              to: ref('stg_geolocation')
-              field: city
-              config: warn
+          - city_in_one_state:
+              arguments:
+                state_column: state
 
-  - name:
+  
