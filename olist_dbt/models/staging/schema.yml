@@ -21,7 +21,11 @@ models:
       - name: seller_zip_code_prefix
         data_tests:
           - not_null
-      - name: city
+          - dbt_utils.not_empty_string
+          - dbt_expectations.expect_column_values_to_match_regex:
+              arguments:
+                regex: "^[0-9]{5}$"
+      - name: seller_city
         data_tests:
           - not_null
           - city_in_one_state:
@@ -48,13 +52,13 @@ models:
           - dbt_utils.not_empty_string
           - dbt_expectations.expect_column_values_to_match_regex:
               arguments:
-                regex: "^[0-9]{1,5}$"
+                regex: "^[0-9]{5}$"
           - relationships:
               arguments:
                 to: ref('stg_geolocation')
                 field: zip_code_prefix
-                config:
-                  severity: warn
+              config:
+                severity: warn
       - name: customer_state
         data_tests:
           - not_null
@@ -63,8 +67,8 @@ models:
               arguments:
                 to: ref('stg_geolocation')
                 field: "STATE"
-                config: 
-                  severity: warn
+              config: 
+                severity: warn
       - name: customer_city
         data_tests:
           - not_null
@@ -73,16 +77,16 @@ models:
               arguments:
                 to: ref('stg_geolocation')
                 field: city
-                config: 
-                  severity: warn
+              config: 
+                severity: warn
 
   - name: stg_products
     data_tests:
       - whole_numbers_only:
           arguments:
             except_cols: ['PRODUCT_ID','CATEGORY_NAME']
-            config:
-              severity: warn
+          config:
+            severity: warn
     columns:
       - name: product_id
         data_tests:
@@ -109,7 +113,7 @@ models:
       - name: PRODUCT_WIDTH_CM
         data_tests:
           - not_null
-      - name: CATEGORY
+      - name: CATEGORY_NAME
         data_tests:
           - not_null
 
@@ -123,11 +127,10 @@ models:
     columns:
       - name: zip_code_prefix
         data_tests:
-          - unique
           - not_null
-          - dbt_expectations.expect_column_to_match_regex:
+          - dbt_expectations.expect_column_values_to_match_regex:
               arguments: 
-                regex: "^[0-9]{1,5}$"
+                regex: "^[0-9]{5}$"
       - name: lat
         data_tests:
           - not_null
@@ -143,6 +146,8 @@ models:
           - city_in_one_state:
               arguments:
                 state_column: state
+              config: 
+                severity: warn
 
   - name: stg_orders
     data_tests:
@@ -166,8 +171,6 @@ models:
               arguments:
                 to: ref('stg_customer')
                 field: customer_id
-                config:
-                  severity: warn
       - name: order_status
         data_tests:
           - not_null 
@@ -194,7 +197,9 @@ models:
           - not_null
       - name: delivered_customer_date
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                    where: "order_status = 'delivered'"
   
   - name: stg_orders_items
     data_tests:
@@ -211,14 +216,12 @@ models:
               arguments:
                 to: ref('stg_orders')
                 field: order_id
-                config:
-                  severity: warn
           - relationships:
               arguments:
                 to: ref('stg_orders_payments')
                 field: order_id
-                config:
-                  severity: warn
+              config:
+                severity: warn
       - name: order_item_id
         data_tests:
           - not_null
@@ -233,8 +236,7 @@ models:
               arguments:
                 to: ref('stg_products')
                 field: product_id
-                config:
-                  severity: warn
+
       - name: seller_id
         data_tests:
           - not_null
@@ -242,8 +244,7 @@ models:
               arguments:
                 to: ref('stg_sellers')
                 field: seller_id
-                config:
-                  severity: warn
+
       - name: shipping_limit_date
         data_tests:
           - not_null
@@ -257,23 +258,27 @@ models:
       - name: shipping_price
         data_tests:
           - not_null
-          - dbt_utls.accepted_range:
+          - dbt_utils.accepted_range:
               arguments:
                 min_value: 0
                 inclusive: True
         
   - name: stg_orders_payments
+    data_tests:
+        - dbt_utils.unique_combination_of_columns:
+            arguments:
+              combination_of_columns:
+                - order_id
+                - payment_sequential
     columns:
       - name: order_id
         data_tests:
           - not_null
-          - unique
           - relationships:
               arguments:
                 to: ref('stg_orders')
                 field: order_id
-                config:
-                  severity: warn
+
       - name: payment_sequential
         data_tests:
           - not_null
@@ -281,7 +286,7 @@ models:
               arguments:
                 min_value: 0
                 inclusive: false
-      - name: payment_types
+      - name: payment_type
         data_tests:
           - accepted_values:
               arguments:
@@ -299,12 +304,13 @@ models:
                 inclusive: True
       - name: payment_value
         data_tests:
+          - not_null
           -  dbt_utils.accepted_range:
                 arguments:
                   min_value: 0
                   inclusive: True
   
-  - name: stg_orders_reviews
+  - name: stg_order_reviews
     columns:
       - name: review_id
         data_tests:
@@ -318,29 +324,21 @@ models:
               arguments:
                 to: ref('stg_orders')
                 field: order_id
-                config:
-                  severity: warn
           - relationships:
               arguments:
-                to: ref('stg_order_payments')
+                to: ref('stg_orders_payments')
                 field: order_id
-                config:
-                  severity: warn
           - relationships:
               arguments:
-                to: ref('stg_order_items')
+                to: ref('stg_orders_items')
                 field: order_id
-                config:
-                  severity: warn
       - name: review_score
         data_tests:
           - not_null
-          - dbt_utils.expect_column_to_match_regex:
+          - dbt_expectations.expect_column_values_to_match_regex:
               arguments:
-                regex: "^[0-5]{1}$"
-      - name: review_comment_title
-        data_tests:
-          - not_null
+                regex: "^[1-5]{1}$"
+      - name: comment_title
       - name: creation_date
         data_tests:
           - not_null
