@@ -2,7 +2,7 @@ WITH standardised_columns AS (
     SELECT 
     ORDER_ID,
     PAYMENT_SEQUENTIAL,
-    PAYMENT_TYPE,
+    nullif(payment_type, 'not_defined') AS PAYMENT_TYPE,
     PAYMENT_INSTALLMENTS,
     PAYMENT_VALUE,
     FROM {{source("RAW_DATA","OLIST_ORDER_PAYMENTS_DATASET")}}
