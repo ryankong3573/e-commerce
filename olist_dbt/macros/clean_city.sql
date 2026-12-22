@@ -1,10 +1,8 @@
 {% macro clean_text(col) %}
-    REPLACE(
-        TRANSLATE(
-            LOWER({{ col }}),
-            'áàâãäéèêëíìîïóòôõöúùûüçñ',
-            'aaaaaeeeeiiiiooooouuuucn'
-        ),
-        ' ', '_'
+
+    TRANSLATE(
+        LOWER(TRIM({{ col }})),
+        'áàâãäéèêëíìîïóòôõöúùûüçñ -',
+        'aaaaaeeeeiiiiooooouuuucn__'
     )
 {% endmacro %}
