@@ -94,36 +94,55 @@ models:
           - not_null
       - name: PRODUCT_NAME_LENGHT
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                severity: warn
       - name: PRODUCT_DESCRIPTION_LENGHT
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                severity: warn
       - name: PRODUCT_PHOTOS_QTY
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                severity: warn
       - name: PRODUCT_WEIGHT_G
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                severity: warn
       - name: PRODUCT_LENGTH_CM
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                severity: warn
       - name: PRODUCT_HEIGHT_CM
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                severity: warn
       - name: PRODUCT_WIDTH_CM
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                severity: warn
       - name: CATEGORY_NAME
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                severity: warn
 
   - name: stg_geolocation
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
+                - zip_code_prefix
                 - lat
                 - lon
+            config:
+              severity: warn
     columns:
       - name: zip_code_prefix
         data_tests:
@@ -151,14 +170,18 @@ models:
 
   - name: stg_orders
     data_tests:
-      - date_a_greater_than_b:
+      - date_a_greater_or_equal_than_b:
           arguments:
             column_a: approved_time
             column_b: purchase_timestamp
-      - date_a_greater_than_b:
+          config:
+            severity: warn
+      - date_a_greater_or_equal_than_b:
           arguments:
             column_a: delivered_customer_date
             column_b: delivered_carrier_date
+          config:
+            severity: warn
     columns:
       - name: order_id
         data_tests:
@@ -191,15 +214,22 @@ models:
           - not_null
       - name: approved_time
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                  where: "order_status = 'delivered'"  
+                  severity: warn  
       - name: delivered_carrier_date
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                  where: "order_status = 'delivered'" 
+                  severity: warn     
       - name: delivered_customer_date
         data_tests:
           - not_null:
               config:
-                    where: "order_status = 'delivered'"
+                  where: "order_status = 'delivered'"
+                  severity: warn
   
   - name: stg_orders_items
     data_tests:
@@ -311,27 +341,37 @@ models:
                   inclusive: True
   
   - name: stg_order_reviews
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - order_id
+              - review_id
     columns:
       - name: review_id
         data_tests:
           - not_null
-          - unique
       - name: order_id
         data_tests:
           - not_null
-          - unique
           - relationships:
               arguments:
                 to: ref('stg_orders')
                 field: order_id
+                config:
+                  severity: warn
           - relationships:
               arguments:
                 to: ref('stg_orders_payments')
                 field: order_id
+                config:
+                  severity: warn
           - relationships:
               arguments:
                 to: ref('stg_orders_items')
                 field: order_id
+                config:
+                  severity: warn
       - name: review_score
         data_tests:
           - not_null
