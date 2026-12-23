@@ -4,9 +4,9 @@ WITH cleaned_columns AS (
     GEOLOCATION_LAT AS LAT,
     GEOLOCATION_LNG AS LON,
     GEOLOCATION_STATE AS "STATE",
-    {{clean_text('GEOLOCATION_CITY')}} AS CITY
+    {{clean_city('GEOLOCATION_CITY')}} AS CITY
     FROM {{source("RAW_DATA","OLIST_GEOLOCATION_DATASET")}}
 )
-SELECT
+SELECT DISTINCT --Remove duplicate (lat,lon) rows
 *
 FROM cleaned_columns

@@ -2,7 +2,7 @@ WITH standardised_columns as(
     SELECT 
     * EXCLUDE (SELLER_CITY,SELLER_ZIP_CODE_PREFIX),
     lpad(SELLER_ZIP_CODE_PREFIX::VARCHAR, 5, '0') AS SELLER_ZIP_CODE_PREFIX,
-    {{clean_text('SELLER_CITY')}} AS SELLER_CITY
+    {{clean_city('SELLER_CITY')}} AS SELLER_CITY
     FROM {{source("RAW_DATA","OLIST_SELLERS_DATASET")}}
 )
 SELECT * FROM standardised_columns
