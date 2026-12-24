@@ -16,4 +16,3 @@ INNER JOIN {{ref('stg_customer')}} AS c
 ON o.customer_id = c.customer_id
 GROUP BY period, c.customer_state
 ORDER BY period, monthly_revenue DESC
-LIMIT 10
