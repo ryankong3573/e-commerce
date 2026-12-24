@@ -1,0 +1,12 @@
+SELECT 
+TO_CHAR(o.PURCHASE_TIMESTAMP, 'YYYY-MM') AS period,
+c.customer_state as STATE,
+COUNT(*) as ORDERS,
+COUNT(CASE WHEN o.ESTIMATED_DELIVERY_DATE >= o.DELIVERED_CUSTOMER_DATE THEN 1 END) AS ORDERS_ON_TIME,
+CAST((ORDERS_ON_TIME / ORDERS)*100 AS DEC(10,2)) AS ON_TIME_RATE
+FROM {{ref('stg_orders')}}as o
+INNER JOIN {{ref('stg_customer')}} AS c
+ON c.customer_id = o.customer_id
+WHERE o.ORDER_STATUS = 'delivered' AND o.DELIVERED_CUSTOMER_DATE IS NOT NULL
+GROUP BY period, state
+ORDER BY period
