@@ -9,9 +9,9 @@ WHERE ORDER_STATUS='delivered' AND DELIVERED_CUSTOMER_DATE IS NOT NULL AND ESTIM
 SELECT 
 CASE 
     WHEN date_diff <= 0 THEN 'on time'
-    WHEN date_diff <=3 THEN '1-3'
-    WHEN date_diff <= 5 THEN '4-5'
-    WHEN date_diff <= 7 THEN '6-7'
+    WHEN date_diff <=3 THEN '1-3 days'
+    WHEN date_diff <= 5 THEN '4-5 days'
+    WHEN date_diff <= 7 THEN '6-7 days'
     ELSE '>1 week'
 END AS days_late,
 COUNT(*) AS num_of_reviews,
