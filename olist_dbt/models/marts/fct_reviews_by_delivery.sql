@@ -8,7 +8,7 @@ WHERE ORDER_STATUS='delivered' AND DELIVERED_CUSTOMER_DATE IS NOT NULL AND ESTIM
 )
 SELECT 
 CASE 
-    WHEN date_diff <= 0 THEN 'on_time'
+    WHEN date_diff <= 0 THEN 'on time'
     WHEN date_diff <=3 THEN '1-3'
     WHEN date_diff <= 5 THEN '4-5'
     WHEN date_diff <= 7 THEN '6-7'
