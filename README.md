@@ -97,7 +97,7 @@ flowchart LR
 | `on_time_deliveries` | A state in a month | Are deliveries keeping up, and where are they worst? |
 | `fct_reviews_by_delivery` | A lateness group | Are late orders linked to worse reviews? |
 | `seller_performance` | A seller | Which sellers do well on revenue, reviews and delivery? |
-| `fct_revenue_per_product` | A product in a month | Which products earn the most? (includes all order statuses) |
+| `fct_revenue_per_product` | A product in a month | Which products earn the most? |
 
 ### Power BI reports
 
