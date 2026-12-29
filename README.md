@@ -103,9 +103,10 @@ flowchart LR
 
 | File | Shows |
 |---|---|
-| [`monthly_revenue.pbix`](power_bi/monthly_revenue.pbix) | Revenue and items sold by month |
-| [`on_time_deliveries.pbix`](power_bi/on_time_deliveries.pbix) | Orders and on-time rate by month |
-| [`1 star reviews.pbix`](<power_bi/1 star reviews.pbix>) | Share of 1-star reviews by how late the order was |
+| [`monthly_revenue.pbix`](power_bi/models/monthly_revenue.pbix) | Revenue and items sold by month |
+| [`on_time_deliveries.pbix`](power_bi/models/on_time_deliveries.pbix) | Orders and on-time rate by month |
+| [`1 star reviews.pbix`](<power_bi/models/1 star reviews.pbix>) | Share of 1-star reviews by how late the order was |
+| [`late_orders_by_state.pbix`](power_bi/models/late_orders_by_state.pbix) | Late orders in the ten states with the most, coloured by on-time rate |
 
 Open them with Power BI Desktop.
 
@@ -148,5 +149,7 @@ Tests for gaps in the raw data, such as missing product details, are set to `war
 │   ├── models/marts/           Tables that answer the questions
 │   ├── macros/                 Reusable text cleaning
 │   └── tests/generic/          Custom tests
-└── power_bi/                   Power BI reports
+└── power_bi/
+    ├── models/                 Power BI reports
+    └── images/                 Chart screenshots
 ```
