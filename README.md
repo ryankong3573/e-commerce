@@ -7,12 +7,20 @@ This project takes the public [Olist Brazilian e-commerce dataset](https://www.k
 ## Key findings
 
 **1. Sales grew quickly in 2017, then levelled off.**
-Monthly revenue rose from R$112K in January 2017 to a peak of R$988K in November 2017. In 2018 it stayed between about R$826K and R$978K.
+Monthly revenue grew almost 9 times, from R$112K in January 2017 to a peak of R$988K in November 2017. In 2018 it stayed between about R$826K and R$978K.
+
+![Monthly revenue and items sold](power_bi/images/monthly_revenue.png)
 
 **2. Deliveries slipped twice, then recovered.**
 Overall, 93.2% of orders arrived on time. The rate fell to 87.6% in November 2017, the busiest month, and to 81.0% in March 2018. From April to August 2018 it was back between 93% and 99%, with a similar number of orders, so order volume alone doesn't explain the drops.
 
+![Orders and on-time rate by month](power_bi/images/on_time_deliveries.png)
+
+*The on-time axis starts at 80%, so the drops look larger than they would on a full scale.*
+
 **3. The later the order, the worse the review.**
+
+![Share of 1-star reviews by how late the order was](power_bi/images/one_star_reviews.png)
 
 | Delivery | Reviews | Average score | 1-star reviews |
 |---|---|---|---|
@@ -21,6 +29,8 @@ Overall, 93.2% of orders arrived on time. The rate fell to 87.6% in November 201
 | 4-5 days late | 873 | 2.34 | 51.7% |
 | 6-7 days late | 883 | 1.87 | 65.4% |
 | Over a week late | 2,797 | 1.70 | 69.7% |
+
+Only 7% of on-time orders get a 1-star review, compared with 70% of orders that arrive over a week late.
 
 **4. Rio de Janeiro is the place to start.**
 
@@ -46,7 +56,7 @@ flowchart LR
     kaggle[Kaggle CSVs] -->|Python| raw[(Snowflake RAW_DATA)]
     raw -->|dbt| stg[Staging: clean and test]
     stg -->|dbt| marts[Marts: answer the questions]
-    marts --> pbi[Power BI report]
+    marts --> pbi[Power BI reports]
 ```
 
 | Tool | Used for |
@@ -54,7 +64,7 @@ flowchart LR
 | Python | Downloading the dataset and loading it into Snowflake |
 | Snowflake | Data warehouse |
 | dbt | Cleaning, testing and modelling |
-| Power BI | Report on orders and on-time rate by month |
+| Power BI | Charts for revenue, on-time deliveries and reviews |
 
 ### dbt models
 
@@ -86,6 +96,16 @@ flowchart LR
 | `fct_reviews_by_delivery` | A lateness group | Are late orders linked to worse reviews? |
 | `seller_performance` | A seller | Which sellers do well on revenue, reviews and delivery? |
 | `fct_revenue_per_product` | A product in a month | Which products earn the most? (includes all order statuses) |
+
+### Power BI reports
+
+| File | Shows |
+|---|---|
+| [`monthly_revenue.pbix`](power_bi/monthly_revenue.pbix) | Revenue and items sold by month |
+| [`on_time_deliveries.pbix`](power_bi/on_time_deliveries.pbix) | Orders and on-time rate by month |
+| [`1 star reviews.pbix`](<power_bi/1 star reviews.pbix>) | Share of 1-star reviews by how late the order was |
+
+Open them with Power BI Desktop.
 
 ## Data cleaning and testing
 
@@ -126,5 +146,5 @@ Tests for gaps in the raw data, such as missing product details, are set to `war
 │   ├── models/marts/           Tables that answer the questions
 │   ├── macros/                 Reusable text cleaning
 │   └── tests/generic/          Custom tests
-└── power_bi/                   Power BI report
+└── power_bi/                   Power BI reports
 ```
