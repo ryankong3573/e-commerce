@@ -1,5 +1,5 @@
 WITH orders_delivered AS (
-    SELECT * FROM ECOMMERCE.ANALYTICS.STG_ORDERS
+    SELECT * FROM {{ ref('stg_orders') }}
     WHERE ORDER_STATUS = 'delivered'
 )
 SELECT 
@@ -12,10 +12,10 @@ RANK() OVER (
     ORDER BY SUM(io.PRICE) DESC
 ) AS product_rank
 
-FROM ECOMMERCE.ANALYTICS.STG_PRODUCTS AS p
-INNER JOIN ECOMMERCE.ANALYTICS.STG_ORDERS_ITEMS AS io
+FROM {{ ref('stg_products') }} AS p
+INNER JOIN {{ ref('stg_orders_items') }} AS io
     ON io.product_id = p.product_id
-INNER JOIN ECOMMERCE.ANALYTICS.STG_ORDERS AS o
+INNER JOIN orders_delivered AS o
     ON o.order_id = io.order_id
 
 GROUP BY p.category_name, io.product_id, period
