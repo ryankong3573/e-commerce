@@ -34,6 +34,8 @@ Only 7% of on-time orders get a 1-star review, compared with 70% of orders that 
 
 **4. Rio de Janeiro is the place to start.**
 
+![Late orders in the ten states with the most late orders, red where the on-time rate is below 93.2%](power_bi/images/late_orders_by_state.png)
+
 | State | Orders | Late orders | On-time rate |
 |---|---|---|---|
 | São Paulo (SP) | 40,494 | 1,820 | 95.5% |
