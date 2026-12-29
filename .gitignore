@@ -2,3 +2,4 @@ raw_data
 .venv
 .env
 logs/
+ml_predictions/data
