@@ -7,6 +7,11 @@ WITH cleaned_columns AS (
     {{clean_city('GEOLOCATION_CITY')}} AS CITY
     FROM {{source("RAW_DATA","OLIST_GEOLOCATION_DATASET")}}
 )
-SELECT DISTINCT --Remove duplicate (lat,lon) rows
-*
+SELECT 
+    ZIP_CODE_PREFIX,
+    AVG(LAT) AS LAT,
+    AVG(LON) AS LON,
+    MODE("STATE") AS "STATE",
+    MODE(CITY) AS CITY
 FROM cleaned_columns
+GROUP BY ZIP_CODE_PREFIX
