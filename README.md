@@ -2,7 +2,7 @@
 
 Are Olist's deliveries keeping up with its growth, and what do late orders have to do with bad reviews?
 
-This project takes the public [Olist Brazilian e-commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), loads it into Snowflake, cleans and tests it with dbt, and connects the results to Power BI.
+This project takes the public [Olist Brazilian e-commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), loads it into Snowflake, cleans and tests it with dbt, and connects the results to Power BI. It also includes a baseline model that predicts late deliveries.
 
 ## Key findings
 
@@ -59,6 +59,7 @@ flowchart LR
     raw -->|dbt| stg[Staging: clean and test]
     stg -->|dbt| marts[Marts: answer the questions]
     marts --> pbi[Power BI reports]
+    stg -->|SQL| ml[Late-delivery model]
 ```
 
 | Tool | Used for |
@@ -67,6 +68,7 @@ flowchart LR
 | Snowflake | Data warehouse |
 | dbt | Cleaning, testing and modelling |
 | Power BI | Charts for revenue, on-time deliveries and reviews |
+| XGBoost, scikit-learn | Predicting late deliveries |
 
 ### dbt models
 
@@ -110,6 +112,23 @@ flowchart LR
 
 Open them with Power BI Desktop.
 
+## Late-delivery prediction
+
+A baseline XGBoost model that predicts whether an order will arrive late, at the moment its payment is approved. The query is in [`query.sql`](ml_predictions/sql_table_query/query.sql) and the model is in [`main.ipynb`](ml_predictions/notebooks/main.ipynb).
+
+- **Features:** distance between seller and customer, their states and coordinates, total weight, product category, days promised, and the month and weekday of approval
+- **No future data:** carrier and delivery dates are left out, because they aren't known yet when payment is approved
+- **Split by time:** it trains on the oldest 80% of about 96,400 orders and is tested on the newest 20%
+- **Missing coordinates:** filled with the median of the same city and state. The few orders with no match are dropped
+
+| Test result | Score |
+|---|---|
+| AUC | 0.73 |
+| Recall, late orders | 35% |
+| Precision, late orders | 9%, when 3.5% of test orders were late |
+
+It does better than chance, but it misses most late orders and raises many false alarms, so it isn't ready for real use. The scores are also slightly optimistic, because the test set was used to decide when to stop training.
+
 ## Data cleaning and testing
 
 **Cleaned in staging**
@@ -149,6 +168,9 @@ Tests for gaps in the raw data, such as missing product details, are set to `war
 │   ├── models/marts/           Tables that answer the questions
 │   ├── macros/                 Reusable text cleaning
 │   └── tests/generic/          Custom tests
+├── ml_predictions/
+│   ├── sql_table_query/        Builds the model's input table
+│   └── notebooks/              Late-delivery model
 └── power_bi/
     ├── models/                 Power BI reports
     └── images/                 Chart screenshots
